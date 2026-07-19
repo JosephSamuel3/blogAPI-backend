@@ -1,17 +1,6 @@
 import type { RequestHandler } from "express";
 import { findProfile, updateProfile as updateProfileUtil, updatePassword } from "../services/user.service"
 
-declare global {
-    namespace Express {
-        interface Request {
-            user?: {
-                id: number;
-                role: string;
-            };
-        }
-    }
-}
-
 const getProfile: RequestHandler = async (req, res) => {
     const id = req.user!.id;
 

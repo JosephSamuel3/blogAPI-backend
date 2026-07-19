@@ -1,14 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
-
-const profileSelect = {
-    id: true,
-    email: true,
-    username: true,
-    role: true,
-    createdAt: true,
-    updatedAt: true,
-} as const;
+import type { UpdateProfileInput } from "../types/user.types.js";
+import { profileSelect } from "../utils/user.select.js";
 
 const findProfile = async (userId: number) => {
     const profile = await prisma.user.findUnique({
@@ -18,7 +11,7 @@ const findProfile = async (userId: number) => {
     return profile;
 }
 
-const updateProfile = async (userId: number, data: { email?: string; username?: string }) => {
+const updateProfile = async (userId: number, data: UpdateProfileInput) => {
     await prisma.user.update({
         where: { id: userId },
         data,
