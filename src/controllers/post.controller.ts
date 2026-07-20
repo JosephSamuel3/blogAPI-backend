@@ -8,7 +8,6 @@ import {
     updatePost,
     deletePost
 } from "../services/posts.service.js"
-import { Prisma } from "../../generated/prisma/client.js";
 
 const MAX_LIMIT = 50;
 
@@ -67,16 +66,8 @@ const createPostAdmin: RequestHandler = async (req, res) => {
         return;
     }
 
-    try {
-        const post = await createNewPost(req.user!.id, { title, content, slug, excerpt, published });
-        res.status(201).json(post);
-    } catch (err) {
-        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-            res.status(409).json({ error: "A post with that slug already exists" });
-            return;
-        }
-        throw err;
-    }
+    const post = await createNewPost(req.user!.id, { title, content, slug, excerpt, published });
+    res.status(201).json(post);
 }
 
 const updatePostAdmin: RequestHandler = async (req, res) => {
@@ -92,28 +83,14 @@ const updatePostAdmin: RequestHandler = async (req, res) => {
         return;
     }
 
-    try {
-        const post = await updatePost(id, {
-            title,
-            content,
-            slug,
-            excerpt: excerpt ?? null,
-            published: published ?? false,
-        });
-        res.json(post);
-    } catch (err) {
-        if (err instanceof Prisma.PrismaClientKnownRequestError) {
-            if (err.code === "P2002") {
-                res.status(409).json({ error: "A post with that slug already exists" });
-                return;
-            }
-            if (err.code === "P2025") {
-                res.status(404).json({ error: "Post not found" });
-                return;
-            }
-        }
-        throw err;
-    }
+    const post = await updatePost(id, {
+        title,
+        content,
+        slug,
+        excerpt: excerpt ?? null,
+        published: published ?? false,
+    });
+    res.json(post);
 }
 
 const patchPostAdmin: RequestHandler = async (req, res) => {
@@ -137,22 +114,8 @@ const patchPostAdmin: RequestHandler = async (req, res) => {
         return;
     }
 
-    try {
-        const post = await updatePost(id, data);
-        res.json(post);
-    } catch (err) {
-        if (err instanceof Prisma.PrismaClientKnownRequestError) {
-            if (err.code === "P2002") {
-                res.status(409).json({ error: "A post with that slug already exists" });
-                return;
-            }
-            if (err.code === "P2025") {
-                res.status(404).json({ error: "Post not found" });
-                return;
-            }
-        }
-        throw err;
-    }
+    const post = await updatePost(id, data);
+    res.json(post);
 }
 
 const deletePostAdmin: RequestHandler = async (req, res) => {
@@ -162,16 +125,8 @@ const deletePostAdmin: RequestHandler = async (req, res) => {
         return;
     }
 
-    try {
-        await deletePost(id);
-        res.status(204).send();
-    } catch (err) {
-        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
-            res.status(404).json({ error: "Post not found" });
-            return;
-        }
-        throw err;
-    }
+    await deletePost(id);
+    res.status(204).send();
 }
 
 export {

@@ -1,6 +1,8 @@
 import { prisma } from "../lib/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
 import type { PaginationParams, CreatePostInput, UpdatePostInput } from "../types/post.types.js";
 import { publicListSelect, publicDetailSelect, adminSelect } from "../utils/post.select.js";
+import { ConflictError, NotFoundError } from "../errors/AppError.js";
 
 const getPublishedPosts = async ({ page, limit }: PaginationParams) => {
     const where = { published: true };
@@ -47,22 +49,48 @@ const getPostById = async (id: number) => {
 };
 
 const createNewPost = async (authorId: number, data: CreatePostInput) => {
-    return prisma.post.create({
-        data: { ...data, authorId },
-        select: adminSelect,
-    });
+    try {
+        return await prisma.post.create({
+            data: { ...data, authorId },
+            select: adminSelect,
+        });
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+            throw new ConflictError("A post with that slug already exists");
+        }
+        throw err;
+    }
 };
 
 const updatePost = async (id: number, data: UpdatePostInput) => {
-    return prisma.post.update({
-        where: { id },
-        data,
-        select: adminSelect,
-    });
+    try {
+        return await prisma.post.update({
+            where: { id },
+            data,
+            select: adminSelect,
+        });
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError) {
+            if (err.code === "P2002") {
+                throw new ConflictError("A post with that slug already exists");
+            }
+            if (err.code === "P2025") {
+                throw new NotFoundError("Post not found");
+            }
+        }
+        throw err;
+    }
 };
 
 const deletePost = async (id: number) => {
-    await prisma.post.delete({ where: { id } });
+    try {
+        await prisma.post.delete({ where: { id } });
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+            throw new NotFoundError("Post not found");
+        }
+        throw err;
+    }
 };
 
 export {

@@ -29,16 +29,7 @@ const changePassword: RequestHandler = async (req, res) => {
         return;
     }
 
-    try {
-        await updatePassword(id, currentPassword, newPassword);
-    } catch (err) {
-        if (err instanceof Error && err.message === "Current password is incorrect") {
-            res.status(401).json({ error: err.message });
-            return;
-        }
-        throw err;
-    }
-
+    await updatePassword(id, currentPassword, newPassword);
     res.status(204).send();
 }
 

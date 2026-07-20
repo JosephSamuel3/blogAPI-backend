@@ -2,7 +2,6 @@ import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import "dotenv/config"
-import { Prisma } from "../../generated/prisma/client.js";
 import { findUserByEmail, createUser } from "../services/auth.service.js";
 import type { AuthUser, LoginInput, SignUpInput } from "../types/auth.types.js";
 
@@ -42,17 +41,9 @@ const signUp: RequestHandler = async (req, res) => {
         return;
     }
 
-    try {
-        const user = await createUser({ email, username, password });
-        const accessToken = signAccessToken({ id: user.id, role: user.role });
-        res.status(201).json({ user, accessToken });
-    } catch (err) {
-        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-            res.status(409).json({ error: "Email or username already exists" });
-            return;
-        }
-        throw err;
-    }
+    const user = await createUser({ email, username, password });
+    const accessToken = signAccessToken({ id: user.id, role: user.role });
+    res.status(201).json({ user, accessToken });
 }
 
 const logout: RequestHandler = async (_req, res) => {
