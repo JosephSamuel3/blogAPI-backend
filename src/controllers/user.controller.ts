@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { findProfile, updateProfile as updateProfileUtil, updatePassword } from "../services/user.service"
+import { findProfile, updateProfile as updateProfileUtil, updatePassword } from "../services/user.service.js"
 
 const getProfile: RequestHandler = async (req, res) => {
     const id = req.user!.id;
