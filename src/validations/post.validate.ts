@@ -42,7 +42,7 @@ const idParamRule = param("id")
     .isInt({ min: 1 }).withMessage("Id must be a positive integer")
     .toInt();
 
-const slugParamRule = param("slug")
+export const slugParamRule = param("slug")
     .trim()
     .notEmpty().withMessage("Slug is required");
 

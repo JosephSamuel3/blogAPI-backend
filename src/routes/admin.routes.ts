@@ -7,6 +7,7 @@ import {
     patchPostAdmin,
     deletePostAdmin,
 } from "../controllers/post.controller.js";
+import { deleteComment } from "../controllers/comment.controller.js";
 import {
     createPostValidation,
     updatePostValidation,
@@ -28,5 +29,6 @@ router.post("/posts", createPostValidation, validate, createPostAdmin);
 router.put("/posts/:id", updatePostValidation, validate, updatePostAdmin);
 router.patch("/posts/:id", patchPostValidation, validate, patchPostAdmin);
 router.delete("/posts/:id", postIdValidation, validate, deletePostAdmin);
+router.delete("/comments/:id", postIdValidation, validate, deleteComment);
 
 export default router;

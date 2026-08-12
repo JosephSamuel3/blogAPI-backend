@@ -1,4 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client.js";
+import { commentSelect } from "./comment.select.js";
 
 export const publicListSelect = {
     id: true,
@@ -18,6 +19,7 @@ export const publicDetailSelect = {
     createdAt: true,
     updatedAt: true,
     author: { select: { id: true, username: true } },
+    comments: { select: commentSelect },
 } as const satisfies Prisma.PostSelect;
 
 export const adminSelect = {
