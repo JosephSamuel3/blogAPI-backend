@@ -13,12 +13,13 @@ model User {
   username String @unique
   password String
 
-  role ROLE @default(ADMIN)
+  role ROLE @default(USER)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  posts Post[]
+  posts     Post[]
+  comments  Comment[]
 }
 
 model Post {
@@ -45,6 +46,10 @@ model Comment {
   content String
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author   User @relation(fields: [authorId], references: [id])
+  authorId Int
 
   post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
   postId Int

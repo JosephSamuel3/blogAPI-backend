@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { getPublishedPostIdBySlug, getCommentsByPostId, createComment, deleteCommentById } from "../services/comment.service.js";
+import { getPublishedPostIdBySlug, getCommentsByPostId, createComment, updateComment, deleteCommentById } from "../services/comment.service.js";
 
 const getComments: RequestHandler = async (req, res) => {
     const slug = req.params.slug;
@@ -31,9 +31,20 @@ const addComment: RequestHandler = async (req, res) => {
         return;
     }
 
-    const comment = await createComment(post.id, { content: req.body.content });
+    const comment = await createComment(post.id, { content: req.body.content, authorId: req.user!.id });
     res.status(201).json(comment);
 };
+
+const editComment: RequestHandler = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        res.status(400).json({ error: "Invalid comment id" });
+        return;
+    }
+
+    const comment = await updateComment(id, req.body.content, req.user!.id);
+    res.json(comment);
+}
 
 const deleteComment: RequestHandler = async (req, res) => {
     const id = Number(req.params.id);
@@ -46,4 +57,4 @@ const deleteComment: RequestHandler = async (req, res) => {
     res.status(204).send();
 };
 
-export { getComments, addComment, deleteComment };
+export { getComments, addComment, editComment, deleteComment };
